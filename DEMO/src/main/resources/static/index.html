@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Menu Management System</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            padding: 28px 16px;
+        }
+        .container {
+            max-width: 1240px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        header h1 {
+            font-size: 1.9rem;
+            color: #0f172a;
+        }
+        header p {
+            color: #64748b;
+            font-size: 0.95rem;
+            margin-top: 4px;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            margin-bottom: 24px;
+        }
+        .card h2 {
+            font-size: 1.15rem;
+            color: #334155;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #475569;
+        }
+        input, select {
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.94rem;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #ea580c;
+        }
+        .actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn-primary {
+            background-color: #ea580c;
+            color: #ffffff;
+        }
+        .btn-primary:hover {
+            background-color: #c2410c;
+        }
+        .btn-secondary {
+            background-color: #64748b;
+            color: #ffffff;
+        }
+        .btn-secondary:hover {
+            background-color: #475569;
+        }
+        .btn-edit {
+            background-color: #f59e0b;
+            color: #ffffff;
+            padding: 6px 12px;
+            font-size: 0.84rem;
+            margin-right: 6px;
+        }
+        .btn-edit:hover {
+            background-color: #d97706;
+        }
+        .btn-delete {
+            background-color: #ef4444;
+            color: #ffffff;
+            padding: 6px 12px;
+            font-size: 0.84rem;
+        }
+        .btn-delete:hover {
+            background-color: #dc2626;
+        }
+        .alert {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            display: none;
+        }
+        .alert-success {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        .alert-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .search-bar input {
+            max-width: 240px;
+        }
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.9rem;
+        }
+        th {
+            background-color: #f8fafc;
+            color: #334155;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        tr:hover {
+            background-color: #f8fafc;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+        .badge-veg { background: #dcfce7; color: #166534; }
+        .badge-nonveg { background: #fee2e2; color: #991b1b; }
+        .badge-avail { background: #dbeafe; color: #1e40af; }
+        .badge-unavail { background: #f1f5f9; color: #475569; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Restaurant Menu Management System</h1>
+        <p>Spring Boot + MySQL + REST API Full Stack Application</p>
+    </header>
+
+    <div id="alertBox" class="alert"></div>
+
+    <!-- Add / Update Menu Item Form -->
+    <div class="card">
+        <h2 id="formHeading">Add New Menu Item</h2>
+        <form id="menuForm" novalidate>
+            <input type="hidden" id="menuItemId">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="itemName">Item Name *</label>
+                    <input type="text" id="itemName" placeholder="e.g., Paneer Butter Masala" required>
+                </div>
+                <div class="form-group">
+                    <label for="category">Category *</label>
+                    <select id="category" required>
+                        <option value="Starters">Starters</option>
+                        <option value="Main Course">Main Course</option>
+                        <option value="Breads">Breads</option>
+                        <option value="Rice & Biryani">Rice & Biryani</option>
+                        <option value="Desserts">Desserts</option>
+                        <option value="Beverages">Beverages</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="cuisineType">Cuisine Type *</label>
+                    <select id="cuisineType" required>
+                        <option value="North Indian">North Indian</option>
+                        <option value="South Indian">South Indian</option>
+                        <option value="Chinese">Chinese</option>
+                        <option value="Italian">Italian</option>
+                        <option value="Continental">Continental</option>
+                        <option value="Mexican">Mexican</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <input type="text" id="description" placeholder="e.g., Rich creamy tomato gravy with soft paneer cubes">
+                </div>
+                <div class="form-group">
+                    <label for="price">Price (₹) *</label>
+                    <input type="number" id="price" min="1" step="0.01" placeholder="e.g., 280" required>
+                </div>
+                <div class="form-group">
+                    <label for="preparationTime">Preparation Time (Mins) *</label>
+                    <input type="number" id="preparationTime" min="1" placeholder="e.g., 20" required>
+                </div>
+                <div class="form-group">
+                    <label for="isVegetarian">Diet Type *</label>
+                    <select id="isVegetarian" required>
+                        <option value="true">Vegetarian</option>
+                        <option value="false">Non-Vegetarian</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="availabilityStatus">Availability Status *</label>
+                    <select id="availabilityStatus" required>
+                        <option value="true">Available</option>
+                        <option value="false">Out of Stock</option>
+                    </select>
+                </div>
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn-primary" id="saveBtn">Add Menu Item</button>
+                <button type="button" class="btn-secondary" id="cancelBtn" style="display: none;" onclick="resetForm()">Cancel</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Menu Items Table -->
+    <div class="card">
+        <h2>Restaurant Menu Items</h2>
+        <div class="search-bar">
+            <input type="number" id="searchIdInput" placeholder="Search by Menu Item ID...">
+            <button type="button" class="btn-primary" onclick="searchById()">Find by ID</button>
+            <button type="button" class="btn-secondary" onclick="fetchMenuItems()">Show All</button>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Item Name</th>
+                        <th>Category</th>
+                        <th>Cuisine</th>
+                        <th>Description</th>
+                        <th>Price (₹)</th>
+                        <th>Prep Time</th>
+                        <th>Diet</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="menuTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = "http://localhost:8080/api/menu-items";
+
+    document.addEventListener("DOMContentLoaded", fetchMenuItems);
+
+    function showAlert(message, isError = false) {
+        const alertBox = document.getElementById("alertBox");
+        alertBox.textContent = message;
+        alertBox.className = isError ? "alert alert-error" : "alert alert-success";
+        alertBox.style.display = "block";
+        setTimeout(() => {
+            alertBox.style.display = "none";
+        }, 4500);
+    }
+
+    // GET: Retrieve all menu items
+    async function fetchMenuItems() {
+        document.getElementById("searchIdInput").value = "";
+        try {
+            const response = await fetch(API_BASE);
+            if (!response.ok) throw new Error("Failed to fetch menu items");
+            const items = await response.json();
+            renderTable(items);
+        } catch (err) {
+            showAlert("Unable to load menu items. Ensure Spring Boot is running on port 8080.", true);
+        }
+    }
+
+    // GET by ID: Retrieve single menu item
+    async function searchById() {
+        const id = document.getElementById("searchIdInput").value.trim();
+        if (!id) {
+            fetchMenuItems();
+            return;
+        }
+        try {
+            const response = await fetch(`${API_BASE}/${id}`);
+            if (response.ok) {
+                const item = await response.json();
+                renderTable([item]);
+            } else {
+                const errMsg = await response.text();
+                showAlert(errMsg || "Menu item not found.", true);
+                renderTable([]);
+            }
+        } catch (err) {
+            showAlert("Error searching menu item by ID.", true);
+        }
+    }
+
+    function renderTable(items) {
+        const tbody = document.getElementById("menuTableBody");
+        tbody.innerHTML = "";
+
+        if (items.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#64748b;">No menu items found.</td></tr>`;
+            return;
+        }
+
+        items.forEach(item => {
+            const isVeg = Boolean(item.isVegetarian);
+            const isAvail = Boolean(item.availabilityStatus);
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>${item.menuItemId}</td>
+                <td><strong>${item.itemName}</strong></td>
+                <td>${item.category}</td>
+                <td>${item.cuisineType}</td>
+                <td>${item.description || "-"}</td>
+                <td>₹${Number(item.price).toFixed(2)}</td>
+                <td>${item.preparationTime} mins</td>
+                <td><span class="badge ${isVeg ? "badge-veg" : "badge-nonveg"}">${isVeg ? "Veg" : "Non-Veg"}</span></td>
+                <td><span class="badge ${isAvail ? "badge-avail" : "badge-unavail"}">${isAvail ? "Available" : "Out of Stock"}</span></td>
+                <td style="white-space:nowrap;">
+                    <button class="btn-edit" onclick="editMenuItem(${item.menuItemId})">Edit</button>
+                    <button class="btn-delete" onclick="deleteMenuItem(${item.menuItemId})">Delete</button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    // POST & PUT: Create or Update menu item
+    document.getElementById("menuForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const id = document.getElementById("menuItemId").value;
+        const itemName = document.getElementById("itemName").value.trim();
+        const category = document.getElementById("category").value;
+        const cuisineType = document.getElementById("cuisineType").value;
+        const description = document.getElementById("description").value.trim();
+        const priceRaw = document.getElementById("price").value;
+        const price = parseFloat(priceRaw);
+        const prepRaw = document.getElementById("preparationTime").value;
+        const preparationTime = parseInt(prepRaw, 10);
+        const isVegetarian = document.getElementById("isVegetarian").value === "true";
+        const availabilityStatus = document.getElementById("availabilityStatus").value === "true";
+
+        if (!itemName) {
+            showAlert("Validation Error: Item Name cannot be empty.", true);
+            return;
+        }
+        if (priceRaw === "" || isNaN(price) || price <= 0) {
+            showAlert("Validation Error: Price must be greater than 0.", true);
+            return;
+        }
+        if (prepRaw === "" || isNaN(preparationTime) || preparationTime <= 0) {
+            showAlert("Validation Error: Preparation Time must be greater than 0 minutes.", true);
+            return;
+        }
+
+        const payload = {
+            menuItemId: id ? Number(id) : null,
+            itemName,
+            category,
+            cuisineType,
+            description,
+            price,
+            preparationTime,
+            isVegetarian,
+            availabilityStatus
+        };
+
+        const method = id ? "PUT" : "POST";
+        const url = id ? `${API_BASE}/${id}` : API_BASE;
+
+        try {
+            const response = await fetch(url, {
+                method: method,
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+                showAlert(id ? "Menu item updated successfully!" : "Menu item added successfully!");
+                resetForm();
+                fetchMenuItems();
+            } else {
+                const errMsg = await response.text();
+                showAlert(errMsg || "Failed to save menu item.", true);
+            }
+        } catch (err) {
+            showAlert("Network error while communicating with the server.", true);
+        }
+    });
+
+    // Load menu item into form for editing
+    async function editMenuItem(id) {
+        try {
+            const response = await fetch(`${API_BASE}/${id}`);
+            if (!response.ok) {
+                showAlert("Menu item not found.", true);
+                return;
+            }
+            const item = await response.json();
+            document.getElementById("menuItemId").value = item.menuItemId;
+            document.getElementById("itemName").value = item.itemName;
+            document.getElementById("category").value = item.category;
+            document.getElementById("cuisineType").value = item.cuisineType;
+            document.getElementById("description").value = item.description || "";
+            document.getElementById("price").value = item.price;
+            document.getElementById("preparationTime").value = item.preparationTime;
+            document.getElementById("isVegetarian").value = String(Boolean(item.isVegetarian));
+            document.getElementById("availabilityStatus").value = String(Boolean(item.availabilityStatus));
+
+            document.getElementById("formHeading").textContent = `Edit Menu Item (ID: ${item.menuItemId})`;
+            document.getElementById("saveBtn").textContent = "Update Menu Item";
+            document.getElementById("cancelBtn").style.display = "inline-block";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        } catch (err) {
+            showAlert("Error loading menu item details.", true);
+        }
+    }
+
+    // DELETE: Remove menu item
+    async function deleteMenuItem(id) {
+        if (!confirm(`Are you sure you want to delete Menu Item ID ${id}?`)) return;
+
+        try {
+            const response = await fetch(`${API_BASE}/${id}`, { method: "DELETE" });
+            if (response.ok) {
+                showAlert("Menu item deleted successfully!");
+                fetchMenuItems();
+            } else {
+                const errMsg = await response.text();
+                showAlert(errMsg || "Failed to delete menu item.", true);
+            }
+        } catch (err) {
+            showAlert("Error deleting menu item.", true);
+        }
+    }
+
+    function resetForm() {
+        document.getElementById("menuForm").reset();
+        document.getElementById("menuItemId").value = "";
+        document.getElementById("formHeading").textContent = "Add New Menu Item";
+        document.getElementById("saveBtn").textContent = "Add Menu Item";
+        document.getElementById("cancelBtn").style.display = "none";
+    }
+</script>
+
+</body>
+</html>
